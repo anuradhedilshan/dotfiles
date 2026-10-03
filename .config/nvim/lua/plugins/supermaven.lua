@@ -1,6 +1,4 @@
-return {
-  'supermaven-inc/supermaven-nvim',
-  config = function()
-    require('supermaven-nvim').setup {}
-  end,
-}
+-- Supermaven AI code completion
+pcall(function()
+  require('supermaven-nvim').setup {}
+end)

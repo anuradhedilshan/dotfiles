@@ -1,8 +1,6 @@
-return {
-  "NeogitOrg/neogit",
-  dependencies = {
-    "nvim-lua/plenary.nvim",         -- required
-    "sindrets/diffview.nvim",        -- optional - Diff integration
-    "folke/snacks.nvim",             -- optional
-  },
-}
+-- Neogit Git client interface
+pcall(function()
+  require('neogit').setup {}
+end)
+
+vim.keymap.set('n', '<leader>gs', '<cmd>Neogit<CR>', { desc = 'Open neogit Status' })
