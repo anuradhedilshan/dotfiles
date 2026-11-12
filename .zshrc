@@ -119,8 +119,7 @@ alias dotfiles='git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'
 alias nv='nvim .'
 bindkey -s ^f "tmux-sessionizer\n"
 bindkey -s '\eh' "tmux-sessionizer -s 0\n"
-bindkey -s '\eP' "tmux-sessionizer /mnt/dev/Projects/"
-bindkey -s '\ep' "tmux-sessionizer ~/Documents/Projects/"
+bindkey -s '\ep' "tmux-sessionizer ~/Projects"
 
 
 
@@ -137,6 +136,11 @@ export PATH=/home/anuradhe/.opencode/bin:$PATH
 
 # Added by Antigravity CLI installer
 export PATH="/home/anuradhe/.local/bin:$PATH"
+
+
+#devenv
+export PATH="$PATH:$(go env GOPATH)/bin"
+
 
 
 uomconnect() {
