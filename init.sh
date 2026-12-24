@@ -13,7 +13,7 @@ PACKAGES=(
   mpv
   zathura
   zathura-pdf-poppler 
-  htop
+  btop
 )
 
 SETUP_SCRIPT="./.config/anuradhe_arch/setup-patches.sh"
