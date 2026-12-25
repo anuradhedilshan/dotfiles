@@ -3,7 +3,8 @@ include "dms/binds.kdl"
 include "keybinds.kdl"
 include "windowrules.kdl"
 include "startup.kdl"
-include "monitors.kdl"
+//include "monitors.kdl"
+include "enviroment.kdl"
 // Check the wiki for a full description of the configuration:
 // https://yalter.github.io/niri/Configuration:-Introduction
 
@@ -270,3 +271,5 @@ include "dms/layout.kdl"
 include "dms/wpblur.kdl"
 include "dms/alttab.kdl"
 
+include "dms/cursor.kdl"
+include "dms/outputs.kdl"

@@ -14,6 +14,7 @@ PACKAGES=(
   zathura
   zathura-pdf-poppler 
   btop
+  thermald
 )
 
 SETUP_SCRIPT="./.config/anuradhe_arch/setup-patches.sh"
