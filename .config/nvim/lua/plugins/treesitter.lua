@@ -29,7 +29,14 @@ vim.schedule(function()
     return not installed[lang]
   end, ensure_installed)
   if #missing > 0 then
-    ts.install(missing)
+    if vim.fn.executable('tree-sitter') == 1 then
+      ts.install(missing)
+    else
+      vim.notify_once(
+        'nvim-treesitter: install `tree-sitter-cli` (e.g. `sudo pacman -S tree-sitter-cli`) to install missing parsers',
+        vim.log.levels.WARN
+      )
+    end
   end
 end)
 
