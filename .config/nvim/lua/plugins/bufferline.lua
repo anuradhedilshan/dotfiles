@@ -5,15 +5,7 @@ require('bufferline').setup {
     diagnostics = 'nvim_lsp',
     show_buffer_close_icons = true,
     show_close_icon = true,
-    offsets = {
-      {
-        filetype = 'neo-tree',
-        text = 'File Explorer',
-        highlight = 'Directory',
-        text_align = 'left',
-      },
-    },
-    diagnostics_indicator = function(count, level, diagnostics_dict, context)
+    diagnostics_indicator = function(count, level)
       local icon = level:match 'error' and ' ' or ' '
       return ' ' .. icon .. count
     end,

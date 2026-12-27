@@ -71,11 +71,7 @@ vim.o.inccommand = 'split'
 
 -- Make line numbers default
 vim.o.number = true
--- You can also add relative line numbers, to help with jumping.
---  Experiment for yourself to see if you like it!
--- vim.o.relativenumber = true
-
-vim.wo.relativenumber = true
+vim.o.relativenumber = true
 -- Minimal number of screen lines to keep above and below the cursor.
 vim.o.scrolloff = 10
 
@@ -87,31 +83,20 @@ vim.o.confirm = true
 vim.opt.hlsearch = false -- turn off highlight on search
 vim.opt.incsearch = true -- turn on incremental search
 
-vim.o.termguicolors = true -- set term gui colors (most terminalswW support this)
+vim.o.termguicolors = true -- set term gui colors (most terminals support this)
 
--- Enable folding
+-- Enable folding (foldmethod/foldexpr are set per-buffer in plugins/treesitter.lua)
 vim.o.foldenable = true
--- open files with folding enabled
-vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
--- vim.opt.foldmethod = '' -- use expression for folds -- Treesitter folding
 vim.opt.foldtext = 'v:lua.vim.treesitter.foldtext()'
-
 vim.o.foldlevel = 99 -- keep folds open by default
 vim.o.foldlevelstart = 99 -- don’t collapse everything on file open
--- smart Indent
-vim.opt.smartindent = true
 
+-- Smart indent & wrapping
+vim.opt.smartindent = true
 vim.opt.wrap = true
 
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.undodir = os.getenv 'HOME' .. '/.vim/undodir'
-vim.opt.undofile = true
-
-vim.opt.hlsearch = false
-vim.opt.incsearch = true
-
-vim.opt.termguicolors = true
 -- Better paste in visual mode
 vim.keymap.set('x', '<leader>p', [["_dP]])
 
@@ -132,9 +117,6 @@ vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 -- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
 -- or just use <C-\><C-n> to exit terminal mode
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
-
--- switch to Explore viewr
-vim.keymap.set('n', '-', '<CMD>Oil<CR>', { desc = 'Open parent directory' })
 
 -- TIP: Disable arrow keys in normal mode
 -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
@@ -191,26 +173,28 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
--- Save fold
--- Create augroup
+-- Save folds and cursor position across sessions (without saving curdir/options)
+vim.opt.viewoptions = { 'folds', 'cursor' }
 local remember_folds = vim.api.nvim_create_augroup('remember_folds', { clear = true })
 
--- Save view (folds, cursor, etc.) on buffer leave
 vim.api.nvim_create_autocmd('BufWinLeave', {
   group = remember_folds,
   pattern = '*',
   callback = function()
-    if vim.bo.buftype == '' and vim.fn.expand '%' ~= '' then
-      vim.cmd 'mkview 1'
+    if vim.bo.buftype == '' and vim.fn.filereadable(vim.fn.expand '%:p') == 1 then
+      vim.cmd 'silent! mkview 1'
     end
   end,
 })
 
--- Load view when reopening buffer
 vim.api.nvim_create_autocmd('BufWinEnter', {
   group = remember_folds,
   pattern = '*',
-  command = 'silent! loadview 1',
+  callback = function()
+    if vim.bo.buftype == '' and vim.fn.filereadable(vim.fn.expand '%:p') == 1 then
+      vim.cmd 'silent! loadview 1'
+    end
+  end,
 })
 
 -- [[ Plugin management using Neovim's built-in vim.pack ]]
@@ -221,16 +205,3 @@ require('pack')
 -- vim.cmd.colorscheme 'rose-pine'
 -- vim.cmd.colorscheme 'base16-rose-pine'
 ColorMyPencils 'base16-rose-pine'
-vim.keymap.set('n', '<leader>gs', '<cmd>Neogit<CR>', { desc = 'Open neogit Status' })
-
--- Fix : Oil ctrl + hjkl not working
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'oil',
-  callback = function()
-    local opts = { buffer = true, silent = true }
-    vim.keymap.set('n', '<C-h>', '<C-w>h', opts)
-    vim.keymap.set('n', '<C-l>', '<C-w>l', opts)
-    vim.keymap.set('n', '<C-j>', '<C-w>j', opts)
-    vim.keymap.set('n', '<C-k>', '<C-w>k', opts)
-  end,
-})

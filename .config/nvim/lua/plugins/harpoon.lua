@@ -1,10 +1,7 @@
--- Harpoon file navigation
+-- Harpoon file navigation (Harpoon v2)
 local harpoon = require('harpoon')
 
 harpoon:setup {
-  menu = {
-    width = vim.api.nvim_win_get_width(0) - 4,
-  },
   settings = {
     save_on_toggle = true,
   },
@@ -15,7 +12,9 @@ vim.keymap.set('n', '<leader>a', function()
 end, { desc = 'Harpoon File' })
 
 vim.keymap.set('n', '<leader>h', function()
-  harpoon.ui:toggle_quick_menu(harpoon:list())
+  harpoon.ui:toggle_quick_menu(harpoon:list(), {
+    ui_width_ratio = 0.8,
+  })
 end, { desc = 'Harpoon Quick Menu' })
 
 for i = 1, 9 do

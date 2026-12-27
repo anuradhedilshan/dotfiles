@@ -41,17 +41,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- LSP code action
     map('<leader>qa', vim.lsp.buf.code_action, 'Open Code Action')
 
-    local function client_supports_method(client, method, bufnr)
-      if vim.fn.has 'nvim-0.11' == 1 then
-        return client:supports_method(method, bufnr)
-      else
-        return client.supports_method(method, { bufnr = bufnr })
-      end
-    end
-
     local client = vim.lsp.get_client_by_id(event.data.client_id)
-    if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
+    if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
       local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
+      vim.api.nvim_clear_autocmds { group = highlight_augroup, buffer = event.buf }
+
       vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
         buffer = event.buf,
         group = highlight_augroup,
@@ -65,19 +59,23 @@ vim.api.nvim_create_autocmd('LspAttach', {
       })
 
       vim.api.nvim_create_autocmd('LspDetach', {
-        group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
+        buffer = event.buf,
+        once = true,
         callback = function(event2)
           vim.lsp.buf.clear_references()
-          vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
+          vim.api.nvim_clear_autocmds { group = highlight_augroup, buffer = event2.buf }
         end,
       })
     end
 
-    if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
+    if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
       vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
 
       map('<leader>th', function()
-        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
+        vim.lsp.inlay_hint.enable(
+          not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf },
+          { bufnr = event.buf }
+        )
       end, '[T]oggle Inlay [H]ints')
     end
   end,
@@ -112,6 +110,11 @@ vim.diagnostic.config {
 }
 
 local capabilities = require('blink.cmp').get_lsp_capabilities()
+
+-- Apply blink.cmp capabilities to all LSP servers (Neovim 0.11+ native API)
+vim.lsp.config('*', {
+  capabilities = capabilities,
+})
 
 local servers = {
   ts_ls = {
@@ -153,21 +156,23 @@ local servers = {
   },
 }
 
-local ensure_installed = vim.tbl_keys(servers or {})
+for server_name, server in pairs(servers) do
+  vim.lsp.config(server_name, server)
+end
+
+local ensure_installed = vim.tbl_keys(servers)
 vim.list_extend(ensure_installed, {
   'stylua',
   'markdownlint-cli2',
 })
-require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+require('mason-tool-installer').setup {
+  ensure_installed = ensure_installed,
+  start_delay = 3000,
+  debounce_hours = 5,
+}
 
+-- mason-lspconfig v2 automatically enables installed servers via vim.lsp.enable()
 require('mason-lspconfig').setup {
   ensure_installed = {},
-  automatic_installation = false,
-  handlers = {
-    function(server_name)
-      local server = servers[server_name] or {}
-      server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-      require('lspconfig')[server_name].setup(server)
-    end,
-  },
+  automatic_enable = true,
 }

@@ -19,9 +19,9 @@ pcall(function()
   }
 end)
 
-vim.keymap.set('n', '<leader>nd', '<cmd>Obsidian dailies<CR>', { desc = 'Obsidian daily note' })
+vim.keymap.set('n', '<leader>nd', '<cmd>Obsidian dailies<CR>', { desc = 'Obsidian daily notes' })
 vim.keymap.set('n', '<leader>nt', '<cmd>Obsidian today<CR>', { desc = 'Obsidian today note' })
-vim.keymap.set('n', '<leader>nd', '<cmd>Obsidian new_from_template <CR>', { desc = 'Create from template' })
+vim.keymap.set('n', '<leader>nT', '<cmd>Obsidian new_from_template<CR>', { desc = 'Create from template' })
 vim.keymap.set('n', '<leader>ns', '<cmd>Obsidian search<CR>', { desc = 'Search Obsidian' })
 vim.keymap.set('n', '<leader>nn', '<cmd>Obsidian new<CR>', { desc = 'Create new note' })
 vim.keymap.set('n', '<leader>no', '<cmd>Obsidian open<CR>', { desc = 'Open Obsidian' })

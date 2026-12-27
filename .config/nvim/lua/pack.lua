@@ -1,18 +1,4 @@
--- Plugin management using Neovim's built-in vim.pack (see https://neovim.io/doc/user/pack/)
-
--- Ensure data/site directory is in packpath
-local site_dir = vim.fn.stdpath('data') .. '/site'
-local packpaths = vim.opt.packpath:get()
-local found = false
-for _, p in ipairs(packpaths) do
-  if p == site_dir then
-    found = true
-    break
-  end
-end
-if not found then
-  vim.opt.packpath:prepend(site_dir)
-end
+-- Plugin management using Neovim's built-in vim.pack (see :help vim.pack)
 
 -- Helper for GitHub URLs
 local function gh(repo)
@@ -25,7 +11,13 @@ vim.api.nvim_create_autocmd('PackChanged', {
     local name, kind = ev.data.spec.name, ev.data.kind
     if name == 'telescope-fzf-native.nvim' and (kind == 'install' or kind == 'update') then
       vim.notify('Building telescope-fzf-native...', vim.log.levels.INFO)
-      vim.system({ 'make' }, { cwd = ev.data.path }):wait()
+      vim.system({ 'make' }, { cwd = ev.data.path }, vim.schedule_wrap(function(res)
+        if res.code == 0 then
+          vim.notify('Built telescope-fzf-native successfully', vim.log.levels.INFO)
+        else
+          vim.notify('Failed to build telescope-fzf-native:\n' .. (res.stderr or ''), vim.log.levels.ERROR)
+        end
+      end))
     end
     if name == 'nvim-treesitter' and (kind == 'install' or kind == 'update') then
       pcall(vim.cmd, 'TSUpdate')
@@ -46,7 +38,7 @@ local specs = {
   gh('folke/lazydev.nvim'),
 
   -- Completion & Snippets
-  { src = gh('saghen/blink.cmp'), version = '*' },
+  { src = gh('saghen/blink.cmp'), version = vim.version.range('*') },
   gh('rafamadriz/friendly-snippets'),
 
   -- Treesitter & Syntax
@@ -87,7 +79,7 @@ local specs = {
   { src = gh('jiaoshijie/undotree'), name = 'undotree' },
 
   -- UI, Status & Themes
-  { src = gh('akinsho/bufferline.nvim'), version = '*' },
+  { src = gh('akinsho/bufferline.nvim'), version = vim.version.range('*') },
   gh('RRethy/base16-nvim'),
   { src = gh('rose-pine/neovim'), name = 'rose-pine' },
 

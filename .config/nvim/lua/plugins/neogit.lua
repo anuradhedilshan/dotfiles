@@ -1,6 +1,2 @@
--- Neogit Git client interface
-pcall(function()
-  require('neogit').setup {}
-end)
-
-vim.keymap.set('n', '<leader>gs', '<cmd>Neogit<CR>', { desc = 'Open neogit Status' })
+-- Neogit Git client interface (lazy-loaded automatically via :Neogit)
+vim.keymap.set('n', '<leader>gs', '<cmd>Neogit<CR>', { desc = 'Open Neogit status' })

@@ -35,8 +35,11 @@ require('which-key').setup {
     },
   },
   spec = {
+    { '<leader>c', group = '[C]onfig / Packages' },
+    { '<leader>g', group = '[G]it', mode = { 'n', 'v' } },
+    { '<leader>n', group = '[N]otes (Obsidian)' },
+    { '<leader>q', group = '[Q]uickfix / Trouble' },
     { '<leader>s', group = '[S]earch' },
     { '<leader>t', group = '[T]oggle' },
-    { '<leader>g', group = 'Git [H]unk', mode = { 'n', 'v' } },
   },
 }
